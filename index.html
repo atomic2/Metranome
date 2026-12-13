@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Metronome & Speed Trainer</title>
+  <meta name="theme-color" content="#0f1012" />
+  <link rel="manifest" href="manifest-metronome.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
       --bg: #0f1012;
@@ -121,7 +124,9 @@
     .top-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .bar-counter-top {
@@ -131,7 +136,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .theme-btn {
+    .mini-pill-link, .theme-btn {
       padding: 5px 11px;
       border-radius: 999px;
       background: var(--card-inner);
@@ -140,14 +145,15 @@
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       transition: background 0.12s, transform 0.08s;
     }
 
-    .theme-btn:hover { background: var(--hover); }
-    .theme-btn:active { transform: scale(0.95); }
+    .mini-pill-link:hover, .theme-btn:hover { background: var(--hover); }
+    .mini-pill-link:active, .theme-btn:active { transform: scale(0.95); }
 
     .bpm-center {
       display: flex;
@@ -289,7 +295,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      transition: background 0.12s, transform 0.08s;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
     }
 
     .pill-action:hover { background: var(--hover); }
@@ -308,6 +314,33 @@
       background: var(--red);
       border-color: var(--red);
     }
+
+    .shortcut-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .shortcut-inline-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue);
+      color: var(--blue-text);
+      transition: background 0.12s, color 0.12s, transform 0.08s;
+    }
+
+    .shortcut-inline-btn:hover {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .shortcut-inline-btn:active { transform: scale(0.96); }
 
     /* --- Middle Card: Sliders & Pills --- */
     .sliders-grid {
@@ -549,6 +582,81 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Shortcut Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .modal-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .modal-steps strong { color: var(--text); }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-primary {
+      padding: 10px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-primary:hover { filter: brightness(0.92); }
+
+    .modal-secondary {
+      padding: 9px;
+      border-radius: 999px;
+      background: var(--card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-secondary:hover { background: var(--hover); }
+
     @media (max-width: 540px) {
       .sliders-grid, .bottom-pills-grid { grid-template-columns: 1fr; }
       .stepper-grid { grid-template-columns: repeat(2, 1fr); }
@@ -566,6 +674,7 @@
         </div>
         <div class="top-right">
           <div class="bar-counter-top" id="topBarCount">Bar 1</div>
+          <a class="mini-pill-link" href="index.html">← Apps</a>
           <button class="theme-btn" id="themeBtn" aria-label="Toggle Light/Night Mode">☀ Light</button>
         </div>
       </div>
@@ -601,6 +710,10 @@
         <button class="pill-action primary" id="playBtn">▶ Start</button>
         <button class="pill-action" id="tapBtn">Tap Tempo</button>
         <button class="pill-action" id="resetBtn">↻ Reset Trainer</button>
+      </div>
+
+      <div class="shortcut-row" id="shortcutRow">
+        <button class="shortcut-inline-btn" id="shortcutBtn">+ Add Shortcut to Device</button>
       </div>
     </div>
 
@@ -717,7 +830,24 @@
     </div>
   </div>
 
+  <!-- Add Shortcut Modal -->
+  <div class="modal-backdrop" id="shortcutModal">
+    <div class="modal">
+      <h2>Add Metronome to Device</h2>
+      <ul class="modal-steps" id="modalSteps"></ul>
+      <div class="modal-actions">
+        <button class="modal-primary" id="modalInstallBtn" style="display:none;">Install Shortcut Now</button>
+        <button class="modal-secondary" id="modalClose">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // --- Register Service Worker ---
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
     // --- State ---
     let bpm = 110;
     let timeSig = "4/4";
@@ -771,6 +901,13 @@
     const tapBtn = document.getElementById("tapBtn");
     const resetBtn = document.getElementById("resetBtn");
 
+    const shortcutRow = document.getElementById("shortcutRow");
+    const shortcutBtn = document.getElementById("shortcutBtn");
+    const shortcutModal = document.getElementById("shortcutModal");
+    const modalSteps = document.getElementById("modalSteps");
+    const modalInstallBtn = document.getElementById("modalInstallBtn");
+    const modalClose = document.getElementById("modalClose");
+
     const trainerToggle = document.getElementById("trainerToggle");
     const trainerBadge = document.getElementById("trainerBadge");
     const metaStart = document.getElementById("metaStart");
@@ -781,6 +918,92 @@
     const targetVal = document.getElementById("targetVal");
     const incVal = document.getElementById("incVal");
     const barsVal = document.getElementById("barsVal");
+
+    // --- Add Shortcut Logic ---
+    let deferredPrompt = null;
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (isStandalone) shortcutRow.style.display = "none";
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (shortcutModal.classList.contains("open")) {
+        showShortcutModal();
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      shortcutRow.style.display = "none";
+      shortcutModal.classList.remove("open");
+      deferredPrompt = null;
+    });
+
+    function showShortcutModal() {
+      const ua = navigator.userAgent || "";
+      const isFacebook = /FBAN|FBAV|Instagram/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+
+      if (deferredPrompt) {
+        modalSteps.innerHTML = `<li>Tap the button below to add the <strong>Metronome</strong> shortcut directly to your device.</li>`;
+        modalInstallBtn.style.display = "block";
+      } else {
+        modalInstallBtn.style.display = "none";
+        if (isFacebook) {
+          modalSteps.innerHTML = `
+            <li>1. Tap the <strong>•••</strong> menu in the corner of this window.</li>
+            <li>2. Select <strong>Open in Browser</strong> (Safari or Chrome).</li>
+            <li>3. Tap <strong>+ Add Shortcut to Device</strong> again to save it to your home screen.</li>
+          `;
+        } else if (isIOS) {
+          modalSteps.innerHTML = `
+            <li>1. Tap the <strong>Share</strong> icon (square with an up arrow) at the bottom of Safari.</li>
+            <li>2. Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>3. Tap <strong>Add</strong> in the top-right corner.</li>
+          `;
+        } else if (isAndroid) {
+          modalSteps.innerHTML = `
+            <li>1. Tap the browser menu (<strong>⋮</strong>) in the top-right corner.</li>
+            <li>2. Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+          `;
+        } else {
+          modalSteps.innerHTML = `
+            <li>1. Click the <strong>Install</strong> icon on the right side of your browser's address bar, or open the browser menu.</li>
+            <li>2. Select <strong>Save and share → Create shortcut</strong> (or <strong>Install page as app</strong>).</li>
+          `;
+        }
+      }
+      shortcutModal.classList.add("open");
+    }
+
+    shortcutBtn.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+      }
+      showShortcutModal();
+    });
+
+    modalInstallBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      shortcutModal.classList.remove("open");
+    });
+
+    modalClose.addEventListener("click", () => shortcutModal.classList.remove("open"));
+    shortcutModal.addEventListener("click", (e) => {
+      if (e.target === shortcutModal) shortcutModal.classList.remove("open");
+    });
+
+    // Auto-open prompt if arrived via hub's "+ Add Shortcut to Device" button
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("shortcut") === "1" && !isStandalone) {
+      setTimeout(showShortcutModal, 250);
+    }
 
     // --- Theme ---
     function applyTheme(theme) {
