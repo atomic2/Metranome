@@ -9,12 +9,56 @@
       --bg: #0f1012;
       --card: #17181c;
       --card-inner: #1d1f24;
+      --surface-deep: #131417;
       --border: #2a2d35;
+      --border-subtle: #22242b;
+      --hover: #262930;
       --text: #f1f3f5;
       --muted: #8a8f98;
       --blue: #3b66f5;
       --blue-bg: rgba(59, 102, 245, 0.16);
+      --blue-text: #8ab4ff;
       --red: #dc3545;
+      --slider-track: #2f333d;
+      --slider-fill: #ffffff;
+      --pendulum-arc: #2f333d;
+      --pendulum-tick: #3c414d;
+      --pendulum-center-tick: #5a606e;
+      --pendulum-arm: #e5e7eb;
+      --pendulum-bob: #ffffff;
+      --accent-active-bg: #ffffff;
+      --accent-active-text: #0f1012;
+      --accent-active-glow: rgba(255, 255, 255, 0.45);
+      --switch-track: #2b2e36;
+      --switch-knob: #9aa0a6;
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --card-inner: #f1f3f7;
+      --surface-deep: #eef1f6;
+      --border: #d8dee9;
+      --border-subtle: #e2e8f0;
+      --hover: #e4e8f0;
+      --text: #111827;
+      --muted: #5f6b7c;
+      --blue: #2563eb;
+      --blue-bg: rgba(37, 99, 235, 0.12);
+      --blue-text: #1d4ed8;
+      --red: #dc2626;
+      --slider-track: #cbd5e1;
+      --slider-fill: #111827;
+      --pendulum-arc: #cbd5e1;
+      --pendulum-tick: #94a3b8;
+      --pendulum-center-tick: #475569;
+      --pendulum-arm: #1e293b;
+      --pendulum-bob: #111827;
+      --accent-active-bg: #111827;
+      --accent-active-text: #ffffff;
+      --accent-active-glow: rgba(17, 24, 39, 0.3);
+      --switch-track: #cbd5e1;
+      --switch-knob: #ffffff;
     }
 
     * {
@@ -33,6 +77,7 @@
       justify-content: center;
       padding: 18px 14px;
       scrollbar-width: none;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
@@ -49,6 +94,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     /* --- Top Card: Header & BPM --- */
@@ -57,6 +103,7 @@
       justify-content: space-between;
       align-items: flex-start;
       margin-bottom: 14px;
+      gap: 12px;
     }
 
     .title-group h1 {
@@ -71,12 +118,36 @@
       margin-top: 2px;
     }
 
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .bar-counter-top {
       font-size: 0.85rem;
       color: var(--text);
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
+
+    .theme-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    .theme-btn:hover { background: var(--hover); }
+    .theme-btn:active { transform: scale(0.95); }
 
     .bpm-center {
       display: flex;
@@ -101,7 +172,7 @@
       transition: background 0.12s, transform 0.08s;
     }
 
-    .circle-btn:hover { background: #262930; }
+    .circle-btn:hover { background: var(--hover); }
     .circle-btn:active { transform: scale(0.93); }
 
     .bpm-pill {
@@ -135,8 +206,8 @@
 
     /* --- Pendulum Stage --- */
     .pendulum-box {
-      background: #131417;
-      border: 1px solid #22242b;
+      background: var(--surface-deep);
+      border: 1px solid var(--border-subtle);
       border-radius: 14px;
       height: 138px;
       display: flex;
@@ -144,6 +215,7 @@
       align-items: center;
       margin-bottom: 16px;
       overflow: hidden;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     .pendulum-svg {
@@ -151,6 +223,13 @@
       height: 120px;
       overflow: visible;
     }
+
+    .p-arc { stroke: var(--pendulum-arc); }
+    .p-tick { stroke: var(--pendulum-tick); }
+    .p-tick-center { stroke: var(--pendulum-center-tick); }
+    .p-arm { stroke: var(--pendulum-arm); }
+    .p-bob { fill: var(--pendulum-bob); }
+    .p-pivot { fill: var(--pendulum-arm); }
 
     /* --- Numbered Beat Indicators --- */
     .beat-row {
@@ -184,10 +263,10 @@
     }
 
     .beat-num.accent.active {
-      background: #ffffff;
-      border-color: #ffffff;
-      color: #0f1012;
-      box-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+      background: var(--accent-active-bg);
+      border-color: var(--accent-active-bg);
+      color: var(--accent-active-text);
+      box-shadow: 0 0 14px var(--accent-active-glow);
     }
 
     /* --- Action Buttons --- */
@@ -213,7 +292,7 @@
       transition: background 0.12s, transform 0.08s;
     }
 
-    .pill-action:hover { background: #262930; }
+    .pill-action:hover { background: var(--hover); }
     .pill-action:active { transform: scale(0.96); }
 
     .pill-action.primary {
@@ -224,7 +303,7 @@
       justify-content: center;
     }
 
-    .pill-action.primary:hover { background: #2f58e0; }
+    .pill-action.primary:hover { filter: brightness(0.92); }
     .pill-action.primary.playing {
       background: var(--red);
       border-color: var(--red);
@@ -248,13 +327,12 @@
     .slider-header span:first-child { font-weight: 600; }
     .slider-header span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    /* Sleek bar-thumb range slider */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
       height: 4px;
-      background: #2f333d;
+      background: var(--slider-track);
       border-radius: 999px;
       outline: none;
       cursor: pointer;
@@ -266,7 +344,7 @@
       width: 4px;
       height: 16px;
       border-radius: 2px;
-      background: #ffffff;
+      background: var(--slider-fill);
       cursor: pointer;
     }
 
@@ -275,7 +353,7 @@
       height: 16px;
       border: none;
       border-radius: 2px;
-      background: #ffffff;
+      background: var(--slider-fill);
       cursor: pointer;
     }
 
@@ -305,12 +383,12 @@
       transition: all 0.12s;
     }
 
-    .pill-btn:hover { background: #262930; }
+    .pill-btn:hover { background: var(--hover); }
 
     .pill-btn.active {
       background: var(--blue-bg);
       border-color: var(--blue);
-      color: #ffffff;
+      color: var(--blue-text);
       font-weight: 600;
     }
 
@@ -353,7 +431,7 @@
 
     .status-pill.on {
       background: var(--blue-bg);
-      color: #8ab4ff;
+      color: var(--blue-text);
       border-color: var(--blue);
     }
 
@@ -376,7 +454,7 @@
     .switch-track {
       position: absolute;
       inset: 0;
-      background: #2b2e36;
+      background: var(--switch-track);
       border-radius: 999px;
       cursor: pointer;
       transition: 0.2s;
@@ -389,7 +467,7 @@
       height: 16px;
       left: 3px;
       bottom: 3px;
-      background: #9aa0a6;
+      background: var(--switch-knob);
       border-radius: 50%;
       transition: 0.2s;
     }
@@ -412,7 +490,7 @@
     .progress-track {
       width: 100%;
       height: 5px;
-      background: #252830;
+      background: var(--slider-track);
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 16px;
@@ -432,8 +510,8 @@
     }
 
     .stepper-box {
-      background: #131417;
-      border: 1px solid #23262d;
+      background: var(--surface-deep);
+      border: 1px solid var(--border-subtle);
       border-radius: 12px;
       padding: 10px;
     }
@@ -463,7 +541,7 @@
       place-items: center;
     }
 
-    .mini-btn:hover { background: #2a2e38; }
+    .mini-btn:hover { background: var(--hover); }
 
     .stepper-val {
       font-size: 0.95rem;
@@ -486,7 +564,10 @@
           <h1>Metronome</h1>
           <div class="subtitle" id="subtitle">Moderato · 4/4 · Hi-Hat</div>
         </div>
-        <div class="bar-counter-top" id="topBarCount">Bar 1</div>
+        <div class="top-right">
+          <div class="bar-counter-top" id="topBarCount">Bar 1</div>
+          <button class="theme-btn" id="themeBtn" aria-label="Toggle Light/Night Mode">☀ Light</button>
+        </div>
       </div>
 
       <div class="bpm-center">
@@ -500,20 +581,17 @@
 
       <div class="pendulum-box">
         <svg class="pendulum-svg" viewBox="0 0 240 120">
-          <!-- Arc scale -->
-          <path d="M 65 36 A 95 95 0 0 1 175 36" fill="none" stroke="#2f333d" stroke-width="1.5" />
-          <line x1="72" y1="32" x2="76" y2="39" stroke="#3c414d" stroke-width="1.5" />
-          <line x1="95" y1="22" x2="97" y2="29" stroke="#3c414d" stroke-width="1.5" />
-          <line x1="120" y1="18" x2="120" y2="26" stroke="#5a606e" stroke-width="1.5" />
-          <line x1="145" y1="22" x2="143" y2="29" stroke="#3c414d" stroke-width="1.5" />
-          <line x1="168" y1="32" x2="164" y2="39" stroke="#3c414d" stroke-width="1.5" />
-          <!-- Swinging Arm -->
+          <path class="p-arc" d="M 65 36 A 95 95 0 0 1 175 36" fill="none" stroke-width="1.5" />
+          <line class="p-tick" x1="72" y1="32" x2="76" y2="39" stroke-width="1.5" />
+          <line class="p-tick" x1="95" y1="22" x2="97" y2="29" stroke-width="1.5" />
+          <line class="p-tick-center" x1="120" y1="18" x2="120" y2="26" stroke-width="1.5" />
+          <line class="p-tick" x1="145" y1="22" x2="143" y2="29" stroke-width="1.5" />
+          <line class="p-tick" x1="168" y1="32" x2="164" y2="39" stroke-width="1.5" />
           <g id="pendulumArm" transform="rotate(0 120 105)">
-            <line x1="120" y1="105" x2="120" y2="18" stroke="#e5e7eb" stroke-width="2.5" stroke-linecap="round" />
-            <circle cx="120" cy="48" r="7" fill="#ffffff" />
+            <line class="p-arm" x1="120" y1="105" x2="120" y2="18" stroke-width="2.5" stroke-linecap="round" />
+            <circle class="p-bob" cx="120" cy="48" r="7" />
           </g>
-          <!-- Pivot -->
-          <circle cx="120" cy="105" r="4.5" fill="#e5e7eb" />
+          <circle class="p-pivot" cx="120" cy="105" r="4.5" />
         </svg>
       </div>
 
@@ -678,6 +756,7 @@
     };
 
     // --- DOM ---
+    const themeBtn = document.getElementById("themeBtn");
     const subtitle = document.getElementById("subtitle");
     const topBarCount = document.getElementById("topBarCount");
     const bpmPill = document.getElementById("bpmPill");
@@ -703,6 +782,25 @@
     const incVal = document.getElementById("incVal");
     const barsVal = document.getElementById("barsVal");
 
+    // --- Theme ---
+    function applyTheme(theme) {
+      if (theme === "light") {
+        document.documentElement.setAttribute("data-theme", "light");
+        themeBtn.textContent = "☾ Night";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeBtn.textContent = "☀ Light";
+      }
+      localStorage.setItem("metronome_theme", theme);
+      updateSliderFill(bpmSlider);
+      updateSliderFill(volSlider);
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      applyTheme(isLight ? "dark" : "light");
+    });
+
     function tempoMarking(b) {
       if (b < 60) return "Largo";
       if (b < 76) return "Adagio";
@@ -715,7 +813,10 @@
 
     function updateSliderFill(el) {
       const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
-      el.style.background = `linear-gradient(to right, #ffffff ${pct}%, #2f333d ${pct}%)`;
+      const styles = getComputedStyle(document.documentElement);
+      const fill = styles.getPropertyValue("--slider-fill").trim();
+      const track = styles.getPropertyValue("--slider-track").trim();
+      el.style.background = `linear-gradient(to right, ${fill} ${pct}%, ${track} ${pct}%)`;
     }
 
     // --- Audio Engine ---
@@ -879,7 +980,7 @@
       if (isPlaying) {
         const beatMs = (60 / bpm) * 1000;
         const progress = Math.min(1, (performance.now() - lastBeatTime) / beatMs);
-        const eased = -Math.cos(progress * Math.PI); // -1 to 1
+        const eased = -Math.cos(progress * Math.PI);
         const angle = eased * 32 * pendulumDir;
         pendulumArm.setAttribute("transform", `rotate(${angle.toFixed(2)} 120 105)`);
         requestAnimationFrame(animatePendulum);
@@ -1026,6 +1127,7 @@
     });
 
     // Init
+    applyTheme(localStorage.getItem("metronome_theme") || "dark");
     renderBeats();
     updateUI();
   </script>
