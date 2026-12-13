@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metronome & Speed Trainer</title>
+  <style>
+    :root {
+      --bg: #0f1012;
+      --card: #17181c;
+      --card-inner: #1d1f24;
+      --border: #2a2d35;
+      --text: #f1f3f5;
+      --muted: #8a8f98;
+      --blue: #3b66f5;
+      --blue-bg: rgba(59, 102, 245, 0.16);
+      --red: #dc3545;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 18px 14px;
+      scrollbar-width: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+
+    .app {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    /* --- Top Card: Header & BPM --- */
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .title-group h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .bar-counter-top {
+      font-size: 0.85rem;
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bpm-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    .circle-btn:hover { background: #262930; }
+    .circle-btn:active { transform: scale(0.93); }
+
+    .bpm-pill {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 26px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .bpm-pill.jump {
+      transform: scale(1.06);
+      border-color: var(--blue);
+    }
+
+    .bpm-num {
+      font-size: 2.3rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .bpm-unit {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* --- Pendulum Stage --- */
+    .pendulum-box {
+      background: #131417;
+      border: 1px solid #22242b;
+      border-radius: 14px;
+      height: 138px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .pendulum-svg {
+      width: 240px;
+      height: 120px;
+      overflow: visible;
+    }
+
+    /* --- Numbered Beat Indicators --- */
+    .beat-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .beat-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      transition: all 0.08s ease;
+    }
+
+    .beat-num.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      transform: scale(1.12);
+      box-shadow: 0 0 12px rgba(59, 102, 245, 0.5);
+    }
+
+    .beat-num.accent.active {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #0f1012;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+    }
+
+    /* --- Action Buttons --- */
+    .action-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-action {
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-inner);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    .pill-action:hover { background: #262930; }
+    .pill-action:active { transform: scale(0.96); }
+
+    .pill-action.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      min-width: 112px;
+      justify-content: center;
+    }
+
+    .pill-action.primary:hover { background: #2f58e0; }
+    .pill-action.primary.playing {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    /* --- Middle Card: Sliders & Pills --- */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .slider-header span:first-child { font-weight: 600; }
+    .slider-header span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    /* Sleek bar-thumb range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #2f333d;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 4px;
+      height: 16px;
+      border-radius: 2px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 4px;
+      height: 16px;
+      border: none;
+      border-radius: 2px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pill-btn {
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .pill-btn:hover { background: #262930; }
+
+    .pill-btn.active {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .bottom-pills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .bottom-pills-grid .pill-group { margin-bottom: 0; }
+
+    /* --- Bottom Card: Speed Trainer --- */
+    .trainer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .trainer-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .trainer-title-row h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--card-inner);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-pill.on {
+      background: var(--blue-bg);
+      color: #8ab4ff;
+      border-color: var(--blue);
+    }
+
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: #2b2e36;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .switch-track::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: #9aa0a6;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .switch-track { background: var(--blue); }
+    .switch input:checked + .switch-track::before {
+      transform: translateX(18px);
+      background: #ffffff;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #252830;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--blue);
+      transition: width 0.25s ease;
+    }
+
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stepper-box {
+      background: #131417;
+      border: 1px solid #23262d;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stepper-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stepper-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mini-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .mini-btn:hover { background: #2a2e38; }
+
+    .stepper-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 540px) {
+      .sliders-grid, .bottom-pills-grid { grid-template-columns: 1fr; }
+      .stepper-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Card -->
+    <div class="card">
+      <div class="top-header">
+        <div class="title-group">
+          <h1>Metronome</h1>
+          <div class="subtitle" id="subtitle">Moderato · 4/4 · Hi-Hat</div>
+        </div>
+        <div class="bar-counter-top" id="topBarCount">Bar 1</div>
+      </div>
+
+      <div class="bpm-center">
+        <button class="circle-btn" id="bpmMinus">−1</button>
+        <div class="bpm-pill" id="bpmPill">
+          <span class="bpm-num" id="bpmValue">110</span>
+          <span class="bpm-unit">BPM</span>
+        </div>
+        <button class="circle-btn" id="bpmPlus">+1</button>
+      </div>
+
+      <div class="pendulum-box">
+        <svg class="pendulum-svg" viewBox="0 0 240 120">
+          <!-- Arc scale -->
+          <path d="M 65 36 A 95 95 0 0 1 175 36" fill="none" stroke="#2f333d" stroke-width="1.5" />
+          <line x1="72" y1="32" x2="76" y2="39" stroke="#3c414d" stroke-width="1.5" />
+          <line x1="95" y1="22" x2="97" y2="29" stroke="#3c414d" stroke-width="1.5" />
+          <line x1="120" y1="18" x2="120" y2="26" stroke="#5a606e" stroke-width="1.5" />
+          <line x1="145" y1="22" x2="143" y2="29" stroke="#3c414d" stroke-width="1.5" />
+          <line x1="168" y1="32" x2="164" y2="39" stroke="#3c414d" stroke-width="1.5" />
+          <!-- Swinging Arm -->
+          <g id="pendulumArm" transform="rotate(0 120 105)">
+            <line x1="120" y1="105" x2="120" y2="18" stroke="#e5e7eb" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="120" cy="48" r="7" fill="#ffffff" />
+          </g>
+          <!-- Pivot -->
+          <circle cx="120" cy="105" r="4.5" fill="#e5e7eb" />
+        </svg>
+      </div>
+
+      <div class="beat-row" id="beatRow"></div>
+
+      <div class="action-row">
+        <button class="pill-action primary" id="playBtn">▶ Start</button>
+        <button class="pill-action" id="tapBtn">Tap Tempo</button>
+        <button class="pill-action" id="resetBtn">↻ Reset Trainer</button>
+      </div>
+    </div>
+
+    <!-- Middle Card: Controls -->
+    <div class="card">
+      <div class="sliders-grid">
+        <div>
+          <div class="slider-header">
+            <span>Tempo</span>
+            <span id="tempoSliderVal">110 BPM</span>
+          </div>
+          <input type="range" id="bpmSlider" min="40" max="240" value="110" />
+        </div>
+        <div>
+          <div class="slider-header">
+            <span>Master Volume</span>
+            <span id="volVal">100%</span>
+          </div>
+          <input type="range" id="volSlider" min="0" max="1" step="0.01" value="1" />
+        </div>
+      </div>
+
+      <div class="section-label">Click Sound</div>
+      <div class="pill-group" id="soundGroup">
+        <button class="pill-btn" data-sound="digital">Digital</button>
+        <button class="pill-btn" data-sound="woodblock">Woodblock</button>
+        <button class="pill-btn" data-sound="rimshot">Rimshot</button>
+        <button class="pill-btn" data-sound="cowbell">Cowbell</button>
+        <button class="pill-btn active" data-sound="hihat">Hi-Hat</button>
+      </div>
+
+      <div class="bottom-pills-grid">
+        <div>
+          <div class="section-label">Time Signature</div>
+          <div class="pill-group" id="sigGroup">
+            <button class="pill-btn active" data-sig="4/4">4/4</button>
+            <button class="pill-btn" data-sig="3/4">3/4</button>
+            <button class="pill-btn" data-sig="6/8">6/8</button>
+            <button class="pill-btn" data-sig="5/4">5/4</button>
+            <button class="pill-btn" data-sig="7/8">7/8</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Subdivision</div>
+          <div class="pill-group" id="subGroup">
+            <button class="pill-btn active" data-sub="1">Quarter</button>
+            <button class="pill-btn" data-sub="2">Eighth</button>
+            <button class="pill-btn" data-sub="3">Triplet</button>
+            <button class="pill-btn" data-sub="4">Sixteenth</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Card: Speed Trainer -->
+    <div class="card">
+      <div class="trainer-top">
+        <div class="trainer-title-row">
+          <h2>Speed Trainer</h2>
+          <span class="status-pill" id="trainerBadge">Off</span>
+        </div>
+        <div class="toggle-wrap">
+          <label class="switch">
+            <input type="checkbox" id="trainerToggle" />
+            <span class="switch-track"></span>
+          </label>
+          <span>Auto Step</span>
+        </div>
+      </div>
+
+      <div class="progress-meta">
+        <span id="metaStart">Start: 100 BPM</span>
+        <span id="metaCenter">Bar 1 / 4 · 0 played</span>
+        <span id="metaTarget">Target: 160 BPM</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="stepper-grid">
+        <div class="stepper-box">
+          <div class="stepper-label">Start BPM</div>
+          <div class="stepper-controls">
+            <button class="mini-btn" data-step="start" data-dir="-5">−</button>
+            <span class="stepper-val" id="startVal">100</span>
+            <button class="mini-btn" data-step="start" data-dir="5">+</button>
+          </div>
+        </div>
+        <div class="stepper-box">
+          <div class="stepper-label">Target BPM</div>
+          <div class="stepper-controls">
+            <button class="mini-btn" data-step="target" data-dir="-5">−</button>
+            <span class="stepper-val" id="targetVal">160</span>
+            <button class="mini-btn" data-step="target" data-dir="5">+</button>
+          </div>
+        </div>
+        <div class="stepper-box">
+          <div class="stepper-label">Increment</div>
+          <div class="stepper-controls">
+            <button class="mini-btn" data-step="inc" data-dir="-1">−</button>
+            <span class="stepper-val" id="incVal">+5</span>
+            <button class="mini-btn" data-step="inc" data-dir="1">+</button>
+          </div>
+        </div>
+        <div class="stepper-box">
+          <div class="stepper-label">Bars / Step</div>
+          <div class="stepper-controls">
+            <button class="mini-btn" data-step="bars" data-dir="-1">−</button>
+            <span class="stepper-val" id="barsVal">4</span>
+            <button class="mini-btn" data-step="bars" data-dir="1">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- State ---
+    let bpm = 110;
+    let timeSig = "4/4";
+    let beatsPerBar = 4;
+    let subdivision = 1;
+    let clickSound = "hihat";
+    let volume = 1.0;
+    let isPlaying = false;
+
+    let trainerEnabled = false;
+    let startBpm = 100;
+    let targetBpm = 160;
+    let bpmInc = 5;
+    let barsPerStep = 4;
+    let currentBarInStep = 1;
+    let totalBarsPlayed = 0;
+
+    // Web Audio Scheduler
+    let audioCtx = null;
+    let masterGain = null;
+    let noiseBuffer = null;
+    let timerID = null;
+    let nextNoteTime = 0;
+    let currentBeat = 0;
+    let currentSub = 0;
+    let lastBeatTime = 0;
+    let pendulumDir = 1;
+    let tapTimes = [];
+
+    const soundLabels = {
+      digital: "Digital",
+      woodblock: "Woodblock",
+      rimshot: "Rimshot",
+      cowbell: "Cowbell",
+      hihat: "Hi-Hat"
+    };
+
+    // --- DOM ---
+    const subtitle = document.getElementById("subtitle");
+    const topBarCount = document.getElementById("topBarCount");
+    const bpmPill = document.getElementById("bpmPill");
+    const bpmValue = document.getElementById("bpmValue");
+    const bpmSlider = document.getElementById("bpmSlider");
+    const tempoSliderVal = document.getElementById("tempoSliderVal");
+    const volSlider = document.getElementById("volSlider");
+    const volVal = document.getElementById("volVal");
+    const pendulumArm = document.getElementById("pendulumArm");
+    const beatRow = document.getElementById("beatRow");
+    const playBtn = document.getElementById("playBtn");
+    const tapBtn = document.getElementById("tapBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const trainerToggle = document.getElementById("trainerToggle");
+    const trainerBadge = document.getElementById("trainerBadge");
+    const metaStart = document.getElementById("metaStart");
+    const metaCenter = document.getElementById("metaCenter");
+    const metaTarget = document.getElementById("metaTarget");
+    const progressFill = document.getElementById("progressFill");
+    const startVal = document.getElementById("startVal");
+    const targetVal = document.getElementById("targetVal");
+    const incVal = document.getElementById("incVal");
+    const barsVal = document.getElementById("barsVal");
+
+    function tempoMarking(b) {
+      if (b < 60) return "Largo";
+      if (b < 76) return "Adagio";
+      if (b < 108) return "Andante";
+      if (b < 120) return "Moderato";
+      if (b < 156) return "Allegro";
+      if (b < 176) return "Vivace";
+      return "Presto";
+    }
+
+    function updateSliderFill(el) {
+      const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+      el.style.background = `linear-gradient(to right, #ffffff ${pct}%, #2f333d ${pct}%)`;
+    }
+
+    // --- Audio Engine ---
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = volume;
+        masterGain.connect(audioCtx.destination);
+
+        const bufSize = audioCtx.sampleRate * 0.2;
+        noiseBuffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playClick(time, type) {
+      const isAccent = type === "accent";
+      const isSub = type === "sub";
+      const level = isAccent ? 1.0 : isSub ? 0.45 : 0.75;
+
+      if (clickSound === "digital") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isAccent ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(isAccent ? 1400 : isSub ? 650 : 950, time);
+        gain.gain.setValueAtTime(level, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+        osc.connect(gain); gain.connect(masterGain);
+        osc.start(time); osc.stop(time + 0.05);
+      } else if (clickSound === "woodblock") {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isAccent ? 1150 : isSub ? 620 : 840, time);
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(isAccent ? 1200 : 850, time);
+        filter.Q.value = 6;
+        gain.gain.setValueAtTime(level * 1.2, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.035);
+        osc.connect(filter); filter.connect(gain); gain.connect(masterGain);
+        osc.start(time); osc.stop(time + 0.04);
+      } else if (clickSound === "rimshot") {
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(isAccent ? 2200 : 1600, time);
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(level * 0.9, time);
+        nGain.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
+        noise.connect(hp); hp.connect(nGain); nGain.connect(masterGain);
+        noise.start(time); noise.stop(time + 0.035);
+
+        const osc = audioCtx.createOscillator();
+        const oGain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isAccent ? 520 : 380, time);
+        osc.frequency.exponentialRampToValueAtTime(140, time + 0.025);
+        oGain.gain.setValueAtTime(level * 0.7, time);
+        oGain.gain.exponentialRampToValueAtTime(0.001, time + 0.028);
+        osc.connect(oGain); oGain.connect(masterGain);
+        osc.start(time); osc.stop(time + 0.03);
+      } else if (clickSound === "cowbell") {
+        const freqs = isAccent ? [587, 845] : isSub ? [440, 620] : [540, 800];
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(isAccent ? 1050 : 900, time);
+        filter.Q.value = 3.5;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(level * 0.7, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + (isAccent ? 0.09 : 0.06));
+        filter.connect(gain); gain.connect(masterGain);
+        freqs.forEach((f) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(f, time);
+          osc.connect(filter);
+          osc.start(time); osc.stop(time + 0.1);
+        });
+      } else if (clickSound === "hihat") {
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(isAccent ? 7500 : 8500, time);
+        const gain = audioCtx.createGain();
+        const decay = isAccent ? 0.075 : isSub ? 0.025 : 0.04;
+        gain.gain.setValueAtTime(level * 0.9, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + decay);
+        noise.connect(hp); hp.connect(gain); gain.connect(masterGain);
+        noise.start(time); noise.stop(time + decay + 0.01);
+      }
+    }
+
+    // --- Scheduler ---
+    function nextNote() {
+      nextNoteTime += (60.0 / bpm) / subdivision;
+      currentSub++;
+      if (currentSub >= subdivision) {
+        currentSub = 0;
+        currentBeat++;
+        if (currentBeat >= beatsPerBar) {
+          currentBeat = 0;
+          totalBarsPlayed++;
+          if (trainerEnabled && bpm < targetBpm) {
+            currentBarInStep++;
+            if (currentBarInStep > barsPerStep) {
+              currentBarInStep = 1;
+              setBpm(Math.min(targetBpm, bpm + bpmInc), true);
+            }
+          }
+          updateUI();
+        }
+      }
+    }
+
+    function scheduleNote(beat, sub, time) {
+      const type = sub === 0 ? (beat === 0 ? "accent" : "beat") : "sub";
+      playClick(time, type);
+      if (sub === 0) {
+        const delay = Math.max(0, (time - audioCtx.currentTime) * 1000);
+        setTimeout(() => {
+          if (!isPlaying) return;
+          highlightBeat(beat);
+          lastBeatTime = performance.now();
+          pendulumDir *= -1;
+        }, delay);
+      }
+    }
+
+    function scheduler() {
+      while (nextNoteTime < audioCtx.currentTime + 0.1) {
+        scheduleNote(currentBeat, currentSub, nextNoteTime);
+        nextNote();
+      }
+    }
+
+    // --- Visuals ---
+    function renderBeats() {
+      beatRow.innerHTML = "";
+      for (let i = 0; i < beatsPerBar; i++) {
+        const el = document.createElement("div");
+        el.className = "beat-num" + (i === 0 ? " accent" : "");
+        el.textContent = i + 1;
+        beatRow.appendChild(el);
+      }
+    }
+
+    function highlightBeat(idx) {
+      beatRow.querySelectorAll(".beat-num").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+    }
+
+    function animatePendulum() {
+      if (isPlaying) {
+        const beatMs = (60 / bpm) * 1000;
+        const progress = Math.min(1, (performance.now() - lastBeatTime) / beatMs);
+        const eased = -Math.cos(progress * Math.PI); // -1 to 1
+        const angle = eased * 32 * pendulumDir;
+        pendulumArm.setAttribute("transform", `rotate(${angle.toFixed(2)} 120 105)`);
+        requestAnimationFrame(animatePendulum);
+      } else {
+        pendulumArm.setAttribute("transform", "rotate(0 120 105)");
+      }
+    }
+
+    function setBpm(val, flash = false) {
+      bpm = Math.max(40, Math.min(240, Math.round(val)));
+      bpmSlider.value = bpm;
+      if (flash) {
+        bpmPill.classList.add("jump");
+        setTimeout(() => bpmPill.classList.remove("jump"), 220);
+      }
+      updateUI();
+    }
+
+    function updateUI() {
+      bpmValue.textContent = bpm;
+      tempoSliderVal.textContent = `${bpm} BPM`;
+      subtitle.textContent = `${tempoMarking(bpm)} · ${timeSig} · ${soundLabels[clickSound]}`;
+      topBarCount.textContent = `Bar ${totalBarsPlayed + 1}`;
+      updateSliderFill(bpmSlider);
+      updateSliderFill(volSlider);
+
+      trainerBadge.textContent = trainerEnabled ? (bpm >= targetBpm ? "Target Reached" : "On") : "Off";
+      trainerBadge.classList.toggle("on", trainerEnabled);
+
+      metaStart.textContent = `Start: ${startBpm} BPM`;
+      metaCenter.textContent = `Bar ${currentBarInStep} / ${barsPerStep} · ${totalBarsPlayed} played`;
+      metaTarget.textContent = `Target: ${targetBpm} BPM`;
+
+      const pct = Math.max(0, Math.min(100, ((bpm - startBpm) / Math.max(1, targetBpm - startBpm)) * 100));
+      progressFill.style.width = `${pct}%`;
+
+      startVal.textContent = startBpm;
+      targetVal.textContent = targetBpm;
+      incVal.textContent = `+${bpmInc}`;
+      barsVal.textContent = barsPerStep;
+    }
+
+    // --- Events ---
+    playBtn.addEventListener("click", () => {
+      initAudio();
+      if (!isPlaying) {
+        if (trainerEnabled && totalBarsPlayed === 0) setBpm(startBpm);
+        isPlaying = true;
+        currentBeat = 0;
+        currentSub = 0;
+        nextNoteTime = audioCtx.currentTime + 0.05;
+        lastBeatTime = performance.now();
+        timerID = setInterval(scheduler, 25);
+        playBtn.textContent = "■ Stop";
+        playBtn.classList.add("playing");
+        requestAnimationFrame(animatePendulum);
+      } else {
+        isPlaying = false;
+        clearInterval(timerID);
+        playBtn.textContent = "▶ Start";
+        playBtn.classList.remove("playing");
+        highlightBeat(-1);
+      }
+    });
+
+    document.getElementById("bpmMinus").addEventListener("click", () => setBpm(bpm - 1));
+    document.getElementById("bpmPlus").addEventListener("click", () => setBpm(bpm + 1));
+    bpmSlider.addEventListener("input", (e) => setBpm(e.target.value));
+
+    volSlider.addEventListener("input", (e) => {
+      volume = parseFloat(e.target.value);
+      volVal.textContent = `${Math.round(volume * 100)}%`;
+      updateSliderFill(volSlider);
+      if (masterGain) masterGain.gain.setTargetAtTime(volume, audioCtx.currentTime, 0.01);
+    });
+
+    tapBtn.addEventListener("click", () => {
+      const now = performance.now();
+      if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2000) tapTimes = [];
+      tapTimes.push(now);
+      if (tapTimes.length > 5) tapTimes.shift();
+      if (tapTimes.length >= 2) {
+        let sum = 0;
+        for (let i = 1; i < tapTimes.length; i++) sum += tapTimes[i] - tapTimes[i - 1];
+        setBpm(60000 / (sum / (tapTimes.length - 1)));
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      currentBarInStep = 1;
+      totalBarsPlayed = 0;
+      setBpm(startBpm);
+    });
+
+    document.getElementById("soundGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill-btn");
+      if (!btn) return;
+      document.querySelectorAll("#soundGroup .pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      clickSound = btn.dataset.sound;
+      updateUI();
+      if (!isPlaying) {
+        initAudio();
+        playClick(audioCtx.currentTime + 0.01, "accent");
+      }
+    });
+
+    document.getElementById("sigGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill-btn");
+      if (!btn) return;
+      document.querySelectorAll("#sigGroup .pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      timeSig = btn.dataset.sig;
+      beatsPerBar = parseInt(timeSig.split("/")[0], 10);
+      currentBeat = 0;
+      renderBeats();
+      updateUI();
+    });
+
+    document.getElementById("subGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill-btn");
+      if (!btn) return;
+      document.querySelectorAll("#subGroup .pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      subdivision = parseInt(btn.dataset.sub, 10);
+      currentSub = 0;
+    });
+
+    trainerToggle.addEventListener("change", (e) => {
+      trainerEnabled = e.target.checked;
+      updateUI();
+    });
+
+    document.querySelectorAll(".mini-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const step = btn.dataset.step;
+        const dir = parseInt(btn.dataset.dir, 10);
+        if (step === "start") startBpm = Math.max(40, Math.min(240, startBpm + dir));
+        if (step === "target") targetBpm = Math.max(40, Math.min(240, targetBpm + dir));
+        if (step === "inc") bpmInc = Math.max(1, Math.min(20, bpmInc + dir));
+        if (step === "bars") barsPerStep = Math.max(1, Math.min(16, barsPerStep + dir));
+        updateUI();
+      });
+    });
+
+    // Init
+    renderBeats();
+    updateUI();
+  </script>
+</body>
+</html>
